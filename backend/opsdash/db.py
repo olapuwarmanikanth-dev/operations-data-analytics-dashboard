@@ -35,6 +35,8 @@ def migrate(conn: psycopg.Connection) -> list[str]:
         conn.execute(path.read_text(encoding="utf-8"))
         conn.execute("INSERT INTO public.schema_migrations (filename) VALUES (%s)", (path.name,))
         applied.append(path.name)
+    # Grants are not a one-off migration: re-applying them reaches a reader role created later.
+    conn.execute(read_sql("grants.sql"))
     conn.commit()
     return applied
 

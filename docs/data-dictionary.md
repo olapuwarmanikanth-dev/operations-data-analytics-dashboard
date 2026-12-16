@@ -2,7 +2,7 @@
 
 All data is synthetic, written by `opsdash generate`: fictional order IDs, customer IDs and free-text notes, with no real people or companies. Timestamps are stored as `timestamptz` in UTC. The dashboard converts them for display only, in a time zone the user picks.
 
-Schema DDL: [`backend/sql/migrations/001_schema.sql`](../backend/sql/migrations/001_schema.sql). Views: [`002_views.sql`](../backend/sql/migrations/002_views.sql). Grants for the read-only role: [`003_reader_grants.sql`](../backend/sql/migrations/003_reader_grants.sql).
+Schema DDL: [`backend/sql/migrations/001_schema.sql`](../backend/sql/migrations/001_schema.sql). Views: [`002_views.sql`](../backend/sql/migrations/002_views.sql). Grants for the read-only role: [`grants.sql`](../backend/sql/grants.sql), re-applied on every `opsdash migrate`.
 
 ## Layers
 

@@ -1,3 +1,4 @@
+-- Applied on every `opsdash migrate` (idempotent), so the grants also reach a role created after the schema.
 -- Read-only access for the dashboard API. The role itself (with its password) is created by an
 -- administrator outside version control: CREATE ROLE opsdash_reader LOGIN PASSWORD '...';
 DO $$

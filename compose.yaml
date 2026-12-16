@@ -1,0 +1,37 @@
+# One command demo:  cp .env.example .env  (set the two passwords)  then  docker compose up --build
+# Dashboard: http://localhost:8000
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: opsdash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: opsdash
+      OPSDASH_READER_PASSWORD: ${OPSDASH_READER_PASSWORD:?set OPSDASH_READER_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/create-reader-role.sh:/docker-entrypoint-initdb.d/10-reader-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opsdash -d opsdash"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The pipeline writes as the owner; the API reads through the SELECT-only role.
+      DATABASE_URL: postgresql://opsdash:${POSTGRES_PASSWORD}@db:5432/opsdash
+      READER_DATABASE_URL: postgresql://opsdash_reader:${OPSDASH_READER_PASSWORD}@db:5432/opsdash
+      STALE_AFTER_HOURS: ${STALE_AFTER_HOURS:-24}
+    ports:
+      - "8000:8000"
+    volumes:
+      - source-data:/srv/data
+
+volumes:
+  db-data:
+  source-data:

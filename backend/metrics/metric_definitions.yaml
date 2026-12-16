@@ -1,0 +1,118 @@
+# Single source of truth for KPI definitions. Loaded into ops.metric_definitions by `opsdash transform`
+# and rendered on the dashboard's Metrics page and in docs/metric-dictionary.md.
+# Common rules:
+#   - Date basis: every KPI cohorts orders by the UTC calendar date they were placed (placed_date),
+#     except backlog, which is a snapshot at the end of the selected window.
+#   - Rates are SUM(numerator) / SUM(denominator) over the filtered orders, never an average of daily rates.
+#   - Filters: date range (placed_date, inclusive), region, warehouse (team), category, channel, status.
+#   - Rejected source rows are excluded; outlier rows are included and flagged.
+
+order_volume:
+  label: Order volume
+  meaning: How many orders customers placed.
+  formula: COUNT(orders)
+  numerator: null
+  denominator: null
+  unit: orders
+  grain: order
+  date_basis: placed_date (UTC)
+  owner: Operations analytics
+  higher_is_better: null
+  caveats: Counts cancelled orders too. Rows rejected by validation are not counted (see Data quality).
+
+cancellation_rate:
+  label: Cancellation rate
+  meaning: Share of placed orders that were cancelled before shipping.
+  formula: SUM(is_cancelled) / COUNT(orders)
+  numerator: cancelled orders
+  denominator: all orders placed
+  unit: percent
+  grain: order
+  date_basis: placed_date (UTC)
+  owner: Customer operations
+  higher_is_better: false
+  caveats: Orders can still be cancelled after the data cut-off, so the most recent days may rise slightly.
+
+completion_rate:
+  label: Completion rate
+  meaning: Share of non-cancelled orders that reached the customer.
+  formula: SUM(is_delivered) / (COUNT(orders) - SUM(is_cancelled))
+  numerator: delivered orders (including later returns)
+  denominator: orders placed minus cancelled
+  unit: percent
+  grain: order
+  date_basis: placed_date (UTC)
+  owner: Fulfilment operations
+  higher_is_better: true
+  caveats: >-
+    Right-censored: orders placed in the last few days before the data cut-off are often still in transit,
+    which pulls the rate down for recent windows. Compare like-for-like windows.
+
+on_time_rate:
+  label: On-time delivery rate
+  meaning: Share of delivered orders that arrived on or before the promised date.
+  formula: SUM(is_on_time) / SUM(is_delivered)
+  numerator: orders delivered on or before promised_date (UTC date)
+  denominator: delivered orders
+  unit: percent
+  grain: order
+  date_basis: placed_date (UTC)
+  owner: Fulfilment operations
+  higher_is_better: true
+  caveats: >-
+    Only delivered orders count, so a late order still in transit is not yet in the denominator.
+    The delivery date is compared in UTC, not the customer's local time.
+
+avg_processing_hours:
+  label: Average processing time
+  meaning: Mean hours from order placed to shipped.
+  formula: SUM(processing_hours) / SUM(is_shipped)
+  numerator: total hours placed -> shipped
+  denominator: shipped orders
+  unit: hours
+  grain: order
+  date_basis: placed_date (UTC)
+  owner: Warehouse operations
+  higher_is_better: false
+  caveats: >-
+    A mean is pulled up by a few very slow orders; the dashboard also shows the median and 90th percentile
+    for the same filter. Unshipped orders are excluded.
+
+backlog:
+  label: Backlog at end of window
+  meaning: Orders placed on or before the window end that were neither shipped nor cancelled by the end of that day.
+  formula: COUNT(orders WHERE placed_at < end + 1 day AND (shipped_at IS NULL OR shipped_at >= end + 1 day) AND (cancelled_at IS NULL OR cancelled_at >= end + 1 day))
+  numerator: null
+  denominator: null
+  unit: orders
+  grain: order (snapshot)
+  date_basis: snapshot at 24:00 UTC on the window end date
+  owner: Warehouse operations
+  higher_is_better: false
+  caveats: Ignores the start date, because older unshipped orders are still backlog. Region/category/channel/warehouse filters apply.
+
+defect_rate:
+  label: Defect rate
+  meaning: Share of delivered orders returned as damaged or the wrong item.
+  formula: SUM(is_defect) / SUM(is_delivered)
+  numerator: returns with reason damaged or wrong_item
+  denominator: delivered orders
+  unit: percent
+  grain: order
+  date_basis: placed_date (UTC)
+  owner: Quality
+  higher_is_better: false
+  caveats: Returns can arrive weeks after delivery, so recent windows under-count defects.
+
+rework_rate:
+  label: Rework rate
+  meaning: Share of shipped orders that had to be re-shipped.
+  formula: SUM(is_reshipped) / SUM(is_shipped)
+  numerator: re-shipped orders
+  denominator: shipped orders
+  unit: percent
+  grain: order
+  date_basis: placed_date (UTC)
+  owner: Warehouse operations
+  higher_is_better: false
+  caveats: The source only says whether an order was re-shipped, not how many times.

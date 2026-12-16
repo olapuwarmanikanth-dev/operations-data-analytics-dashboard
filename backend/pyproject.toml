@@ -1,0 +1,53 @@
+[project]
+name = "opsdash"
+version = "0.1.0"
+description = "Reproducible operations analytics pipeline and dashboard API over synthetic data (portfolio project)"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "psycopg[binary,pool]>=3.2",
+  "pandas>=2.2",
+  "pydantic-settings>=2.6",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3", "httpx>=0.28", "ruff>=0.8", "mypy>=1.13", "pandas-stubs>=2.2", "types-PyYAML>=6.0"]
+
+[project.scripts]
+opsdash = "opsdash.cli:main"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["opsdash*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+# S608: SQL is composed with psycopg.sql (identifiers/literals quoted) and bound parameters.
+ignore = ["S101", "S608", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+exclude = ["tests/"]
+
+[[tool.mypy.overrides]]
+module = ["psycopg_pool.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["."]

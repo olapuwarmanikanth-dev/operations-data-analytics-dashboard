@@ -81,4 +81,4 @@ How each blueprint requirement for Project 7 is met, and where the evidence is. 
 | Quality issues are visible and traceable to source rows | Done | Data quality page, then source row; e2e test `data quality traces a rejected row back to the raw file` |
 | Filters and exports work; every metric has a definition | Done | e2e tests; Metric dictionary page |
 | README covers the data model, SQL, pipeline, metrics, screenshots and reproduction | Done | [README](../README.md) |
-| Deployment | **BLOCKED** | Not deployed: hosting (Render/Neon free tier) needs the owner's accounts and is planned for later. No live URL is claimed |
+| Deployment | Done | https://opsdash-d6z6.onrender.com: one Render free-plan Docker web service, Neon Postgres with the read-only reporting role. Verified 2026-12-17: dashboard loads, `/api/v1/health`, `/api/v1/kpis` and `/api/v1/status` return 200; independent pandas recalculation of November order volume (6792), cancellations (266) and deliveries (5889) matches the live KPIs |

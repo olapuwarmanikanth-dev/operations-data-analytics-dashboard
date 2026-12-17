@@ -1,0 +1,18 @@
+# Render Blueprint: one Docker web service (free plan) that serves the dashboard and the API.
+# PostgreSQL is external (Neon free tier). On start the container migrates, generates the
+# synthetic dataset (seed 42) and runs the pipeline; files already loaded are skipped.
+# Free instances have no persistent disk, so the generated CSVs are rebuilt after a restart.
+services:
+  - type: web
+    name: opsdash
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL          # owner account: postgresql://...?sslmode=require
+        sync: false
+      - key: READER_DATABASE_URL   # SELECT-only role used by the API
+        sync: false
+      - key: STALE_AFTER_HOURS
+        value: "24"

@@ -1,6 +1,7 @@
 [project]
 name = "opsdash"
 version = "0.1.0"
+authors = [{ name = "Manikanth Olapuwar" }]
 description = "Reproducible operations analytics pipeline and dashboard API over synthetic data (portfolio project)"
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }

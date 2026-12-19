@@ -167,3 +167,11 @@ table.orders td, table.orders th { white-space: nowrap; }
 .metric-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 1rem; }
 @media (max-width: 520px) { .metric-list { grid-template-columns: 1fr; } .kv > div { grid-template-columns: 1fr; } }
 .metric-list .card { margin-top: 0; }
+
+.app-credit {
+  margin-top: 2.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(127, 127, 127, 0.2);
+  color: var(--muted);
+  font-size: 0.8rem;
+}

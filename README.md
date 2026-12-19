@@ -197,3 +197,17 @@ docs/      data dictionary, data quality, metric dictionary, SQL examples, sampl
 ```
 
 Requirements coverage: [docs/requirements-traceability.md](docs/requirements-traceability.md). Licence: MIT.
+
+## Troubleshooting
+
+- `pip install` refuses the package: the backend needs Python 3.12 exactly (`requires-python = ">=3.12,<3.13"`).
+- `connection refused` from the API or tests: check that PostgreSQL 16 is running and that `DATABASE_URL` (and `TEST_DATABASE_URL` for tests) point to it. The Docker option starts its own database.
+- The API runs but `http://localhost:8000` shows no dashboard: without Docker, build the frontend (`npm run build`) and start with `WEB_DIST_DIR=../frontend/dist`.
+- `opsdash` is not found: activate the virtual environment where the package was installed with `pip install -e`.
+- The UI loads but every request fails: the Vite dev server proxies `/api` to `http://localhost:8000`. Start the API first, or set `API_PORT` if it runs on another port.
+
+## Creator
+
+Created and maintained by **Manikanth Olapuwar**: [LinkedIn](https://www.linkedin.com/in/manikanth-olapuwar-6aa813324)
+
+Official repository: https://github.com/olapuwarmanikanth-dev/operations-data-analytics-dashboard. © 2026 Manikanth Olapuwar. See the [license](LICENSE) for permitted use and redistribution, and [NOTICE](NOTICE) and [PROVENANCE.md](PROVENANCE.md) for attribution and how to check a copy's origin.

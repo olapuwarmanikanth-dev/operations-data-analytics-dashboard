@@ -31,6 +31,10 @@ export function Layout() {
       <main id="main" className="main">
         <PipelineBanner />
         <Outlet />
+        <footer className="app-credit">
+          Created and maintained by Manikanth Olapuwar ·{" "}
+          <a href="https://github.com/olapuwarmanikanth-dev/operations-data-analytics-dashboard">Source on GitHub</a> · MIT License
+        </footer>
       </main>
     </div>
   );

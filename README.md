@@ -1,5 +1,7 @@
 # Operations analytics dashboard
 
+> 📘 **[Project guide](docs/PROJECT_GUIDE.md)**: what it does, how it works, every feature, and how to make your own copy for your requirements, on one page.
+
 **Live demo:** https://opsdash-d6z6.onrender.com
 
 A reproducible analytics pipeline and dashboard over **synthetic** order-fulfilment data. Source CSVs are validated, loaded into raw, clean and analytics layers in PostgreSQL, modelled as a star schema, measured against a written metric dictionary, and explored in a React dashboard with drill-down, CSV export and a data-quality page that traces every rejected row back to its source file and line.
